@@ -30,7 +30,9 @@
 
     * { box-sizing: border-box; }
 
-    html { min-height: 100%; scroll-behavior: smooth; }
+    html { min-height: 100%; scroll-behavior: smooth; scroll-padding-top: 1rem; }
+
+    body { min-height: 100vh; min-height: 100svh; padding: max(16px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
 
     body {
       min-height: 100vh;
@@ -46,11 +48,27 @@
 
     a { color: inherit; }
 
-    a:focus-visible {
+    a:focus-visible, button:focus-visible {
       outline: 3px solid #8bcaff;
       outline-offset: 4px;
       border-radius: 8px;
     }
+
+    .skip-link {
+      position: fixed;
+      z-index: 10;
+      top: 12px;
+      left: 12px;
+      padding: 12px 16px;
+      transform: translateY(-160%);
+      border-radius: 10px;
+      background: #fff;
+      color: #071120;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .skip-link:focus { transform: translateY(0); }
 
     .card {
       width: min(100%, 480px);
@@ -239,6 +257,22 @@
       .profile { height: 210px; }
     }
 
+    @media print {
+      :root { color-scheme: light; color: #111; background: #fff; }
+      body { display: block; min-height: auto; padding: 0; background: #fff; }
+      .card { width: 100%; max-width: none; padding: 16px; border: 0; border-radius: 0; box-shadow: none; background: #fff; color: #111; }
+      .office-label, .office-name, .designation, .info-text, .info-text a, footer { color: #222; }
+      .info { border-color: #bbb; background: #fff; }
+      .info-item { border-color: #ddd; }
+      .btn, .social { display: none; }
+      a { color: #111; text-decoration: underline; }
+    }
+
+    @media (forced-colors: active) {
+      .card, .info, .btn, .social a { border: 1px solid CanvasText; }
+      .info-icon, .btn-icon { forced-color-adjust: auto; }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
       *, *::before, *::after {
@@ -251,7 +285,8 @@
 </head>
 
 <body>
-  <main class="card">
+  <a class="skip-link" href="#main-content">Skip to contact card</a>
+  <main class="card" id="main-content" tabindex="-1">
     <header class="top">
       <img class="logo" src="logo.png" alt="New Town Project Coordination Office logo" width="104" height="104">
       <div class="office">
