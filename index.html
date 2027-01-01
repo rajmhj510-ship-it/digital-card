@@ -78,6 +78,9 @@
       border: 1px solid var(--line);
       border-radius: 28px;
       box-shadow: 0 24px 80px rgba(0,0,0,.32);
+      transform: perspective(1100px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+      transition: transform .24s ease-out, box-shadow .24s ease-out;
+      transform-style: preserve-3d;
     }
 
     .top, .office { display: flex; flex-direction: column; align-items: center; text-align: center; }
@@ -192,10 +195,11 @@
       color: #fff;
       text-decoration: none;
       box-shadow: 0 10px 22px rgba(0,0,0,.2);
-      transition: transform .2s ease, filter .2s ease;
+      transition: transform .18s ease-out, filter .2s ease, box-shadow .2s ease;
+      will-change: transform;
     }
 
-    .btn:hover { transform: translateY(-2px); filter: brightness(1.08); }
+    .btn:hover { filter: brightness(1.08); box-shadow: 0 14px 28px rgba(0,0,0,.28); }
     .btn-icon { width: 50px; height: 50px; background: rgba(255,255,255,.16); box-shadow: none; font-size: 1.35rem; }
     .btn-text { min-width: 0; }
     .btn-text strong { display: block; margin-bottom: 3px; font-size: .98rem; }
@@ -271,7 +275,13 @@
       .info-icon, .btn-icon { forced-color-adjust: auto; }
     }
 
+    @media (hover: none), (pointer: coarse) {
+      .card { transform: none; }
+      .btn { will-change: auto; }
+    }
+
     @media (prefers-reduced-motion: reduce) {
+      .card { transform: none !important; }
       html { scroll-behavior: auto; }
       *, *::before, *::after {
         animation-duration: .01ms !important;
@@ -364,5 +374,48 @@
 
     <footer>© 2027 NTPCO Digital Card</footer>
   </main>
+  <script>
+    (() => {
+      const card = document.querySelector(".card");
+      const buttons = document.querySelectorAll(".btn");
+      const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+      if (!finePointer.matches || reducedMotion.matches) return;
+
+      // A restrained magnetic pull keeps the contact actions feeling responsive.
+      buttons.forEach((button) => {
+        button.addEventListener("pointermove", (event) => {
+          const bounds = button.getBoundingClientRect();
+          const x = event.clientX - bounds.left - bounds.width / 2;
+          const y = event.clientY - bounds.top - bounds.height / 2;
+          button.style.transform = `translate3d(${x * 0.045}px, ${y * 0.07 - 1}px, 0)`;
+        });
+        button.addEventListener("pointerleave", () => {
+          button.style.transform = "";
+        });
+      });
+
+      // Tiny pointer-velocity tilt; intentionally disabled on touch and reduced motion.
+      let previous = { x: 0, y: 0, time: 0 };
+      card.addEventListener("pointermove", (event) => {
+        const bounds = card.getBoundingClientRect();
+        const now = performance.now();
+        const elapsed = Math.max(1, now - previous.time);
+        const speed = previous.time ? Math.min(1, Math.hypot(event.clientX - previous.x, event.clientY - previous.y) / elapsed / 1.8) : 0;
+        const x = (event.clientX - bounds.left) / bounds.width - 0.5;
+        const y = (event.clientY - bounds.top) / bounds.height - 0.5;
+        const intensity = 0.45 + speed * 0.55;
+        card.style.setProperty("--tilt-y", `${x * 1.2 * intensity}deg`);
+        card.style.setProperty("--tilt-x", `${-y * 1.2 * intensity}deg`);
+        previous = { x: event.clientX, y: event.clientY, time: now };
+      });
+      card.addEventListener("pointerleave", () => {
+        card.style.setProperty("--tilt-x", "0deg");
+        card.style.setProperty("--tilt-y", "0deg");
+        previous.time = 0;
+      });
+    })();
+  </script>
 </body>
 </html>
