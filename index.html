@@ -32,12 +32,11 @@
 
     html { min-height: 100%; scroll-behavior: smooth; scroll-padding-top: 1rem; }
 
-    body { min-height: 100vh; min-height: 100svh; padding: max(16px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
-
     body {
       min-height: 100vh;
+      min-height: 100svh;
       margin: 0;
-      padding: 24px 16px;
+      padding: max(16px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
       display: flex;
       justify-content: center;
       background:
@@ -243,8 +242,7 @@
     }
 
     @media (max-width: 360px) {
-      body { padding: 0; }
-      .card { min-height: 100vh; border-radius: 0; padding-inline: 16px; }
+      .card { min-height: calc(100svh - max(16px, env(safe-area-inset-top)) - max(16px, env(safe-area-inset-bottom))); border-radius: 20px; padding-inline: 16px; }
       .profile { height: 270px; max-width: 215px; }
       .info { padding-inline: 12px; }
       .btn { padding-inline: 12px; }
